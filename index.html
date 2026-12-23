@@ -1,0 +1,752 @@
+
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>my little planner</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Noto+Sans+JP:wght@300;400;500;600&display=swap');
+
+:root {
+  --cream:#f8f5ec;
+  --paper:#fffdf7;
+  --beige:#e9dfcf;
+  --green:#a9b99a;
+  --green-dark:#718568;
+  --text:#55594f;
+  --muted:#99998c;
+  --shadow:0 8px 25px rgba(103,95,72,.09);
+}
+*{box-sizing:border-box}
+body{
+  margin:0;color:var(--text);
+  font-family:'Noto Sans JP',sans-serif;font-weight:300;
+  background-color:var(--cream);
+  background-image:
+    radial-gradient(rgba(130,115,85,.07) .7px,transparent .7px),
+    linear-gradient(135deg,#f8f5ec,#f0eadf);
+  background-size:5px 5px,100% 100%;
+  min-height:100vh;
+}
+button,input,select{font:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{
+  outline:2px solid var(--green-dark);outline-offset:2px;
+}
+.app{max-width:1450px;margin:auto;padding:24px}
+header{
+  display:flex;justify-content:space-between;align-items:center;
+  gap:15px;margin-bottom:24px;flex-wrap:wrap;
+}
+.logo-area{display:flex;align-items:center;gap:13px}
+.logo-mark{
+  width:54px;height:54px;border-radius:19px;
+  background:#e6eadc;display:grid;place-items:center;
+  color:var(--green-dark);font-size:25px;
+  box-shadow:var(--shadow);
+}
+.logo-name{
+  font-family:'Gowun Dodum',sans-serif;
+  font-size:27px;letter-spacing:1px;color:#69745e;
+}
+.logo-sub{font-size:10px;letter-spacing:3px;color:var(--muted)}
+.header-actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+select,.soft-btn{
+  border:1px solid #e8e1d4;background:#fffdf8;
+  border-radius:30px;padding:10px 15px;color:var(--text);
+}
+.soft-btn:hover,.primary-btn:hover{filter:brightness(.97);transform:translateY(-1px)}
+.hero{
+  background:linear-gradient(120deg,#e9eddf,#f7f0e4);
+  border:1px solid #e7e8dc;border-radius:28px;
+  padding:25px 30px;margin-bottom:22px;
+  position:relative;overflow:hidden;
+}
+.hero:after{
+  content:"❀";position:absolute;right:35px;top:5px;
+  font-size:90px;color:rgba(113,133,104,.13);
+}
+.hero small{color:var(--green-dark);letter-spacing:2px}
+.hero h1{font-size:25px;font-weight:400;margin:9px 0}
+.hero p{font-size:13px;color:#858879;margin:0}
+.hero-stats{display:flex;gap:25px;margin-top:18px;flex-wrap:wrap}
+.stat strong{font-size:23px;color:#728467;font-weight:400}
+.stat span{font-size:11px;color:#929486;margin-left:5px}
+.progress-track{height:7px;background:#ffffffa6;border-radius:10px;margin-top:15px;max-width:440px}
+.progress-fill{height:100%;background:#9eaf8b;border-radius:10px;transition:width .3s}
+.main-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(340px,.95fr);gap:22px}
+.panel{
+  background:rgba(255,253,247,.87);
+  border:1px solid #ebe5d9;border-radius:27px;
+  padding:22px;box-shadow:var(--shadow);min-width:0;
+}
+.panel-title{
+  display:flex;justify-content:space-between;align-items:center;
+  gap:10px;margin-bottom:17px;
+}
+.panel-title h2{font-size:19px;font-weight:400;margin:0}
+.panel-title small{color:var(--muted);font-size:11px}
+.add-row{display:flex;gap:8px;margin-bottom:12px}
+.add-row input,.search-input,.field input{
+  border:1px solid #e9e3d7;background:#fffefa;border-radius:16px;
+  padding:12px;color:var(--text);min-width:0;width:100%;
+}
+.primary-btn{
+  border:0;border-radius:17px;background:#aab99a;
+  color:white;padding:11px 18px;white-space:nowrap;transition:.2s;
+}
+.task-list{display:flex;flex-direction:column;gap:11px}
+.sticky{
+  background:#fff8dc;border:1px solid #eee5c4;
+  border-radius:7px 18px 15px 15px;padding:14px 15px;
+  position:relative;box-shadow:0 4px 10px rgba(100,90,60,.07);
+  animation:fade .3s ease;
+}
+.sticky:nth-child(3n+2){background:#f2f5e9;border-color:#e2e9d7}
+.sticky:nth-child(3n){background:#f8eeeb;border-color:#f0dfda}
+.sticky:before{
+  content:"";position:absolute;top:-5px;left:calc(50% - 24px);
+  width:48px;height:12px;background:rgba(210,196,157,.4);
+  border-radius:3px;transform:rotate(-2deg);
+}
+.task-top{display:flex;align-items:flex-start;gap:9px}
+.task-top input{accent-color:#839779;width:17px;height:17px;margin-top:3px}
+.task-name{flex:1;overflow-wrap:anywhere;font-size:14px}
+.task-tools{display:flex;gap:5px}
+.mini-btn{border:0;background:transparent;color:#929486;padding:3px 6px}
+.task-meta{display:flex;gap:7px;flex-wrap:wrap;margin:9px 0 0 26px;font-size:10px;color:#888879}
+.tag{border-radius:20px;padding:3px 8px;background:#e9e9df}
+.priority-high{background:#f3d9d2;color:#a36f62}
+.priority-mid{background:#f5e8c5;color:#987d42}
+.priority-low{background:#dfe9d9;color:#6e8664}
+.due-urgent{color:#b36d5f;font-weight:500}
+.due-soon{color:#a38a49}
+.empty{text-align:center;padding:35px 10px;color:#aaa89b;font-size:13px}
+.empty span{display:block;font-size:30px;margin-bottom:8px}
+.calendar-controls{display:flex;align-items:center;gap:7px}
+.calendar-controls button{
+  border:0;background:#f1eee5;border-radius:50%;
+  width:30px;height:30px;color:#737c68;
+}
+.calendar-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}
+.calendar-heading strong{font-weight:400}
+.view-switch{display:flex;background:#f0eee6;border-radius:20px;padding:3px}
+.view-switch button{
+  border:0;background:transparent;padding:6px 12px;border-radius:17px;
+  font-size:11px;color:#818274;
+}
+.view-switch button.active{background:white;color:#68785e;box-shadow:0 2px 5px #0000000b}
+.calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center}
+.weekday{font-size:10px;color:#a09f91;padding:8px 0}
+.day{
+  border:0;background:transparent;border-radius:50%;
+  width:100%;aspect-ratio:1;color:#62675b;font-size:12px;
+  position:relative;transition:.2s;
+}
+.day:hover{background:#edf0e7}
+.day.selected{background:#a9b99a;color:white}
+.day.today:not(.selected){border:1px solid #a4b292}
+.day.other{color:#c9c7bc}
+.day.has-task:after{
+  content:"";position:absolute;width:4px;height:4px;
+  background:#d6a99d;border-radius:50%;bottom:5px;left:calc(50% - 2px);
+}
+.day.selected.has-task:after{background:white}
+.week-grid .day{max-width:43px;margin:auto}
+.calendar-note{font-size:11px;color:#99998c;margin-top:13px}
+.selected-date{background:#f3f3e9;border-radius:17px;padding:13px;margin-top:16px}
+.selected-date h3{font-size:13px;font-weight:400;margin:0 0 8px}
+.selected-date p{font-size:11px;margin:5px 0;color:#828477}
+.bottom-panels{display:grid;grid-template-columns:1fr;gap:15px;margin-top:22px}
+.small-panel{background:#fffdf7;border:1px solid #ebe5d9;border-radius:23px;padding:17px}
+.small-panel h3{font-size:14px;font-weight:400;margin:0 0 12px}
+.history-item{font-size:11px;color:#969487;padding:6px 0;border-bottom:1px solid #f0ede5}
+.footer{text-align:center;color:#aaa797;font-size:10px;padding:28px}
+.modal-backdrop{
+  display:none;position:fixed;inset:0;background:rgba(67,65,55,.22);
+  backdrop-filter:blur(5px);z-index:10;align-items:center;
+  justify-content:center;padding:18px;
+}
+.modal-backdrop.show{display:flex;animation:fade .2s}
+.modal{
+  width:min(450px,100%);background:#fffdf7;border-radius:27px;
+  padding:24px;box-shadow:0 20px 70px #4b46352a;
+  max-height:90vh;overflow:auto;
+}
+.modal h2{font-size:18px;font-weight:400;margin:0 0 17px}
+.field{margin-bottom:13px}
+.field label{display:block;font-size:11px;color:#858779;margin-bottom:6px}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+.danger{background:#c98d82}
+
+/* 使い方ポップアップ */
+.welcome-modal{
+  width:min(520px,100%);
+  background:#fffdf7;
+  border-radius:30px;
+  padding:30px;
+  box-shadow:0 20px 70px rgba(60,55,40,.18);
+  max-height:90vh;
+  overflow:auto;
+  text-align:center;
+  position:relative;
+}
+.welcome-flower{
+  font-size:38px;color:#9cac8e;margin-bottom:5px;
+}
+.welcome-modal h2{
+  font-family:'Gowun Dodum',sans-serif;
+  color:#69745e;font-size:25px;font-weight:400;
+  margin:0 0 7px;
+}
+.welcome-sub{
+  color:#a5a18f;font-size:10px;
+  letter-spacing:2px;margin-bottom:20px;
+}
+.welcome-description{
+  color:#898a7d;font-size:12px;line-height:1.9;
+  margin-bottom:20px;
+}
+.guide-list{
+  display:grid;gap:10px;text-align:left;
+  margin:18px 0 22px;
+}
+.guide-item{
+  display:flex;align-items:flex-start;gap:12px;
+  background:#f7f5ed;border-radius:17px;
+  padding:12px 14px;
+}
+.guide-icon{
+  width:34px;height:34px;flex-shrink:0;
+  display:grid;place-items:center;
+  background:#e8eddf;border-radius:12px;
+  color:#7d8e70;font-size:16px;
+}
+.guide-item strong{
+  display:block;font-size:12px;font-weight:500;
+  margin-bottom:3px;color:#69745e;
+}
+.guide-item span{
+  display:block;font-size:11px;color:#929184;line-height:1.6;
+}
+.welcome-check{
+  display:flex;align-items:center;justify-content:center;
+  gap:8px;font-size:11px;color:#858779;
+  margin:17px 0;
+}
+.welcome-check input{
+  accent-color:#8fa17f;width:15px;height:15px;
+}
+.welcome-start{
+  width:100%;padding:13px;border-radius:18px;
+  border:0;background:#a9b99a;color:white;
+  font-size:13px;transition:.2s;
+}
+.welcome-start:hover{background:#91a481}
+.welcome-footer{
+  font-size:10px;color:#b0ad9e;margin-top:15px;
+}
+@keyframes fade{
+  from{opacity:0;transform:translateY(5px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@media(max-width:850px){.main-grid{grid-template-columns:1fr}}
+@media(max-width:520px){
+ .app{padding:13px}.hero{padding:20px}.panel{padding:16px}
+ .logo-name{font-size:22px}
+ .add-row{flex-wrap:wrap}.add-row input{flex:1 1 100%}
+ .welcome-modal{padding:23px 18px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div class="logo-area">
+    <div class="logo-mark">❀</div>
+    <div>
+      <div class="logo-name">my little planner</div>
+      <div class="logo-sub">A LITTLE SPACE FOR YOUR DAYS</div>
+    </div>
+  </div>
+  <div class="header-actions">
+    <select id="language" aria-label="言語">
+      <option value="ja">日本語</option>
+      <option value="en">English</option>
+      <option value="ko">한국어</option>
+      <option value="zh">中文</option>
+    </select>
+    <button class="soft-btn" onclick="openBackup()">データ保存・読込</button>
+  </div>
+</header>
+
+<section class="hero">
+  <small>TODAY'S NOTE</small>
+  <h1 id="greeting">今日も、自分のペースで。</h1>
+  <p id="todayText"></p>
+  <div class="hero-stats">
+    <div class="stat"><strong id="todayCount">0</strong><span>今日の予定</span></div>
+    <div class="stat"><strong id="doneCount">0</strong><span>完了</span></div>
+    <div class="stat"><strong id="percent">0%</strong><span>今日の達成率</span></div>
+  </div>
+  <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+</section>
+
+<div class="main-grid">
+<section class="panel">
+  <div class="panel-title">
+    <h2>♡ my to-do</h2>
+    <small id="taskTotal">0 tasks</small>
+  </div>
+  <div class="add-row">
+    <input id="taskInput" placeholder="やることを入力" maxlength="100">
+    <button class="primary-btn" onclick="addTask()">＋ 追加</button>
+  </div>
+  <input class="search-input" id="searchInput" placeholder="⌕ タスクを検索..." oninput="renderTasks()" style="margin-bottom:14px">
+  <div class="task-list" id="taskList"></div>
+</section>
+
+<section class="panel">
+  <div class="calendar-heading">
+    <div class="calendar-controls">
+      <button onclick="changeMonth(-1)">‹</button>
+      <strong id="monthTitle"></strong>
+      <button onclick="changeMonth(1)">›</button>
+    </div>
+    <div class="view-switch">
+      <button id="monthBtn" class="active" onclick="setView('month')">月</button>
+      <button id="weekBtn" onclick="setView('week')">週</button>
+    </div>
+  </div>
+  <div class="calendar-grid" id="calendar"></div>
+  <p class="calendar-note">日付をタップして複数の日を選択できます。</p>
+  <div class="selected-date">
+    <h3 id="selectedTitle">選択した日の予定</h3>
+    <div id="selectedTasks"></div>
+  </div>
+</section>
+</div>
+
+<div class="bottom-panels">
+  <section class="small-panel">
+    <h3>♡ completed notes</h3>
+    <div id="historyList"></div>
+  </section>
+</div>
+<div class="footer">made with a little love & flowers ❀</div>
+</div>
+
+<!-- 初回の使い方ガイド -->
+<div class="modal-backdrop" id="welcomeModal">
+ <div class="welcome-modal">
+  <div class="welcome-flower">❀</div>
+  <h2>my little planner</h2>
+  <div class="welcome-sub">A LITTLE GUIDE FOR YOUR DAYS</div>
+  <p class="welcome-description">
+    ようこそ！<br>
+    毎日の予定を、自分のペースで楽しく整理してみましょう。
+  </p>
+
+  <div class="guide-list">
+   <div class="guide-item">
+    <div class="guide-icon">✎</div>
+    <div>
+     <strong>① ToDoを追加する</strong>
+     <span>入力欄にやることを書いて「追加」を押すと、付箋風のタスクが作られます。</span>
+    </div>
+   </div>
+   <div class="guide-item">
+    <div class="guide-icon">♡</div>
+    <div>
+     <strong>② タスクを管理する</strong>
+     <span>チェックで完了、鉛筆マークで編集、×ボタンで削除できます。</span>
+    </div>
+   </div>
+   <div class="guide-item">
+    <div class="guide-icon">▦</div>
+    <div>
+     <strong>③ カレンダーを使う</strong>
+     <span>日付を選ぶと予定を確認できます。月表示と週表示を切り替えられます。</span>
+    </div>
+   </div>
+   <div class="guide-item">
+    <div class="guide-icon">↻</div>
+    <div>
+     <strong>④ 期限や繰り返しを設定する</strong>
+     <span>タスクの編集画面から期限・優先度・繰り返し予定を設定できます。</span>
+    </div>
+   </div>
+   <div class="guide-item">
+    <div class="guide-icon">♡</div>
+    <div>
+     <strong>⑤ データを保存する</strong>
+     <span>「データ保存・読込」からJSONやCSVでバックアップできます。</span>
+    </div>
+   </div>
+  </div>
+
+  <label class="welcome-check">
+   <input type="checkbox" id="skipWelcome">
+   次回から表示しない
+  </label>
+
+  <button class="welcome-start" onclick="closeWelcome()">はじめる ♡</button>
+  <div class="welcome-footer">Take it easy, one day at a time.</div>
+ </div>
+</div>
+
+<!-- タスク編集 -->
+<div class="modal-backdrop" id="taskModal">
+ <div class="modal">
+  <h2 id="modalTitle">タスクを編集</h2>
+  <div class="field">
+    <label>タスク名</label>
+    <input id="editName" maxlength="100" placeholder="やることを入力">
+  </div>
+  <div class="field">
+    <label>期限</label>
+    <input id="editDate" type="date">
+  </div>
+  <div class="field">
+    <label>優先度</label>
+    <select id="editPriority">
+      <option value="high">高</option>
+      <option value="mid" selected>中</option>
+      <option value="low">低</option>
+    </select>
+  </div>
+  <div class="field">
+    <label>繰り返し</label>
+    <select id="editRepeat" onchange="toggleWeekdays()">
+      <option value="none">繰り返しなし</option>
+      <option value="daily">毎日</option>
+      <option value="weekly">毎週</option>
+      <option value="monthly">毎月</option>
+      <option value="weekdays">曜日を指定</option>
+    </select>
+  </div>
+  <div class="field" id="weekdayField" style="display:none">
+    <label>繰り返す曜日</label>
+    <div id="weekdayChoices" style="display:flex;gap:7px;flex-wrap:wrap">
+      <label><input type="checkbox" value="1">月</label>
+      <label><input type="checkbox" value="2">火</label>
+      <label><input type="checkbox" value="3">水</label>
+      <label><input type="checkbox" value="4">木</label>
+      <label><input type="checkbox" value="5">金</label>
+      <label><input type="checkbox" value="6">土</label>
+      <label><input type="checkbox" value="0">日</label>
+    </div>
+  </div>
+  <div class="modal-actions">
+    <button class="soft-btn" onclick="closeModal()">キャンセル</button>
+    <button class="primary-btn" onclick="saveTask()">保存する</button>
+  </div>
+ </div>
+</div>
+
+<!-- 削除確認 -->
+<div class="modal-backdrop" id="deleteModal">
+ <div class="modal" style="max-width:340px;text-align:center">
+  <div style="font-size:34px;margin-bottom:8px">❀</div>
+  <h2>このタスクを削除しますか？</h2>
+  <p style="font-size:12px;color:#999">削除したタスクは元に戻せません。</p>
+  <div class="modal-actions" style="justify-content:center">
+    <button class="soft-btn" onclick="closeDelete()">キャンセル</button>
+    <button class="primary-btn danger" onclick="confirmDelete()">削除する</button>
+  </div>
+ </div>
+</div>
+
+<!-- バックアップ -->
+<div class="modal-backdrop" id="backupModal">
+ <div class="modal">
+  <h2>データの保存・読み込み</h2>
+  <p style="font-size:12px;color:#888">大切な予定をバックアップできます。</p>
+  <div class="modal-actions" style="justify-content:flex-start;flex-wrap:wrap">
+    <button class="soft-btn" onclick="exportJSON()">JSONで保存</button>
+    <button class="soft-btn" onclick="exportCSV()">CSVで保存</button>
+    <label class="soft-btn">JSONを読み込む<input type="file" accept=".json,application/json" onchange="importJSON(event)" hidden></label>
+  </div>
+  <div class="modal-actions">
+    <button class="primary-btn" onclick="closeBackup()">閉じる</button>
+  </div>
+ </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const today = () => dateKey(new Date());
+const dateKey = d => {
+ const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0'),day=String(d.getDate()).padStart(2,'0');
+ return `${y}-${m}-${day}`;
+};
+const parseDate = s => {
+ const [y,m,d]=s.split('-').map(Number);
+ return new Date(y,m-1,d);
+};
+const uid = () => 't'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+
+let tasks=[];
+let history=[];
+let selectedDates=[today()];
+let view='month';
+let calendarDate=parseDate(today());
+let editingId=null;
+let deletingId=null;
+
+/* 初回ガイドの表示 */
+function showWelcome(){
+ const alreadySkipped=localStorage.getItem('littlePlannerSkipWelcome')==='true';
+ if(!alreadySkipped){
+  $('welcomeModal').classList.add('show');
+ }
+}
+function closeWelcome(){
+ if($('skipWelcome').checked){
+  localStorage.setItem('littlePlannerSkipWelcome','true');
+ }
+ $('welcomeModal').classList.remove('show');
+}
+
+function loadData(){
+ try{
+  const raw=JSON.parse(localStorage.getItem('littlePlannerData')||'{}');
+  tasks=Array.isArray(raw.tasks)?raw.tasks:[];
+  history=Array.isArray(raw.history)?raw.history:[];
+  tasks=tasks.map(t=>({...t,dates:Array.isArray(t.dates)?t.dates:(t.date?[t.date]:[])}));
+ }catch(e){tasks=[];history=[];}
+}
+function saveData(){
+ localStorage.setItem('littlePlannerData',JSON.stringify({tasks,history}));
+}
+function escapeHTML(s){
+ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function priorityText(p){return {high:'高',mid:'中',low:'低'}[p]||'中';}
+function priorityClass(p){return {high:'priority-high',mid:'priority-mid',low:'priority-low'}[p]||'priority-mid';}
+function remaining(date){
+ if(!date)return '';
+ const n=Math.round((parseDate(date)-parseDate(today()))/86400000);
+ if(n<0)return `期限切れ ${Math.abs(n)}日`;
+ if(n===0)return '今日が期限';
+ if(n===1)return '残り1日';
+ return `残り${n}日`;
+}
+function dueClass(date){
+ if(!date)return '';
+ const n=Math.round((parseDate(date)-parseDate(today()))/86400000);
+ return n<=1?'due-urgent':n<=3?'due-soon':'';
+}
+function sortTasks(a,b){
+ if(!a.date&&!b.date)return priorityRank(a)-priorityRank(b);
+ if(!a.date)return 1;
+ if(!b.date)return -1;
+ return a.date.localeCompare(b.date)||priorityRank(a)-priorityRank(b);
+}
+function priorityRank(t){return ({high:0,mid:1,low:2}[t.priority]??1);}
+function renderAll(){
+ renderTasks();renderCalendar();renderHome();renderHistory();
+}
+function renderHome(){
+ const d=parseDate(today());
+ $('todayText').textContent=`${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日`;
+ const todays=tasks.filter(t=>taskDates(t).includes(today()));
+ const doneToday=history.filter(t=>t.completedAt===today()).length;
+ const total=todays.length+doneToday;
+ const pct=total?Math.round(doneToday/total*100):0;
+ $('todayCount').textContent=todays.length;
+ $('doneCount').textContent=doneToday;
+ $('percent').textContent=pct+'%';
+ $('progressFill').style.width=pct+'%';
+ $('taskTotal').textContent=tasks.length+' tasks';
+}
+function taskDates(t){return Array.isArray(t.dates)?t.dates:(t.date?[t.date]:[]);}
+function renderTasks(){
+ const q=$('searchInput').value.toLowerCase();
+ let list=tasks.filter(t=>t.name.toLowerCase().includes(q)).sort(sortTasks);
+ $('taskList').innerHTML=list.length?list.map(t=>{
+  const date=t.date||'';
+  return `<article class="sticky">
+   <div class="task-top">
+    <input type="checkbox" onchange="toggleDone('${t.id}')">
+    <div class="task-name">${escapeHTML(t.name)}</div>
+    <div class="task-tools">
+     <button class="mini-btn" title="編集" onclick="openEdit('${t.id}')">✎</button>
+     <button class="mini-btn" title="削除" onclick="askDelete('${t.id}')">×</button>
+    </div>
+   </div>
+   <div class="task-meta">
+    <span class="tag ${priorityClass(t.priority)}">優先度 ${priorityText(t.priority)}</span>
+    ${date?`<span class="${dueClass(date)}">${remaining(date)}</span>`:''}
+    ${t.repeat&&t.repeat!=='none'?`<span class="tag">↻ ${repeatLabel(t)}</span>`:''}
+   </div>
+  </article>`;
+ }).join(''):'<div class="empty"><span>❀</span>まだタスクがありません。<br>今日の小さな予定を追加してみましょう。</div>';
+}
+function repeatLabel(t){
+ return {daily:'毎日',weekly:'毎週',monthly:'毎月',weekdays:'曜日指定'}[t.repeat]||'繰り返し';
+}
+function renderCalendar(){
+ const y=calendarDate.getFullYear(),m=calendarDate.getMonth();
+ $('monthTitle').textContent=`${y}年 ${m+1}月`;
+ $('monthBtn').classList.toggle('active',view==='month');
+ $('weekBtn').classList.toggle('active',view==='week');
+ const weekdays=['月','火','水','木','金','土','日'];
+ let html=weekdays.map(w=>`<div class="weekday">${w}</div>`).join('');
+ let dates=[];
+ if(view==='month'){
+  const first=new Date(y,m,1);
+  const offset=(first.getDay()+6)%7;
+  const start=new Date(y,m,1-offset);
+  for(let i=0;i<42;i++){let d=new Date(start);d.setDate(start.getDate()+i);dates.push(d);}
+ }else{
+  const d=new Date(calendarDate);
+  d.setDate(d.getDate()-((d.getDay()+6)%7));
+  for(let i=0;i<7;i++){let x=new Date(d);x.setDate(d.getDate()+i);dates.push(x);}
+ }
+ dates.forEach(d=>{
+  const key=dateKey(d);
+  const other=d.getMonth()!==m&&view==='month';
+  const chosen=selectedDates.includes(key);
+  const has=tasks.some(t=>taskDates(t).includes(key));
+  html+=`<button class="day ${other?'other':''} ${key===today()?'today':''} ${chosen?'selected':''} ${has?'has-task':''}" onclick="selectDate('${key}')">${d.getDate()}</button>`;
+ });
+ $('calendar').innerHTML=html;
+ $('calendar').classList.toggle('week-grid',view==='week');
+ renderSelectedTasks();
+}
+function renderSelectedTasks(){
+ const keys=[...selectedDates].sort();
+ $('selectedTitle').textContent=keys.length===1?`${keys[0]} の予定`:`${keys.length}日を選択中`;
+ const found=tasks.filter(t=>keys.some(k=>taskDates(t).includes(k)));
+ $('selectedTasks').innerHTML=found.length?found.map(t=>`<p>• ${escapeHTML(t.name)}</p>`).join(''):'<p>この日の予定はありません。</p>';
+}
+function selectDate(key){
+ if(selectedDates.includes(key))selectedDates=selectedDates.filter(x=>x!==key);
+ else selectedDates.push(key);
+ if(!selectedDates.length)selectedDates=[key];
+ calendarDate=parseDate(key);renderCalendar();
+}
+function changeMonth(n){calendarDate.setMonth(calendarDate.getMonth()+n);renderCalendar();}
+function setView(v){view=v;renderCalendar();}
+
+function addTask(){
+ const name=$('taskInput').value.trim();
+ if(!name)return;
+ const dates=[...selectedDates].sort();
+ const existing=tasks.find(t=>t.name.toLowerCase()===name.toLowerCase());
+ if(existing){
+  existing.dates=[...new Set([...taskDates(existing),...dates])].sort();
+  existing.date=existing.dates[0]||'';
+ }else{
+  tasks.push({id:uid(),name,date:dates[0]||today(),dates,priority:'mid',repeat:'none',weekdays:[]});
+ }
+ $('taskInput').value='';saveData();renderAll();
+}
+$('taskInput').addEventListener('keydown',e=>{if(e.key==='Enter')addTask();});
+
+function openEdit(id){
+ editingId=id;
+ const t=tasks.find(x=>x.id===id);
+ $('modalTitle').textContent='タスクを編集';
+ $('editName').value=t?.name||'';
+ $('editDate').value=t?.date||selectedDates[0]||today();
+ $('editPriority').value=t?.priority||'mid';
+ $('editRepeat').value=t?.repeat||'none';
+ document.querySelectorAll('#weekdayChoices input').forEach(c=>c.checked=(t?.weekdays||[]).includes(Number(c.value)));
+ toggleWeekdays();$('taskModal').classList.add('show');
+}
+function toggleWeekdays(){$('weekdayField').style.display=$('editRepeat').value==='weekdays'?'block':'none';}
+function closeModal(){$('taskModal').classList.remove('show');}
+function saveTask(){
+ const name=$('editName').value.trim();
+ if(!name){alert('タスク名を入力してください');return;}
+ const date=$('editDate').value;
+ const repeat=$('editRepeat').value;
+ const weekdays=[...document.querySelectorAll('#weekdayChoices input:checked')].map(c=>Number(c.value));
+ if(repeat==='weekdays'&&!weekdays.length){alert('曜日を1つ以上選んでください');return;}
+ const data={name,date,dates:date?[date]:[],priority:$('editPriority').value,repeat,weekdays};
+ if(editingId){
+  const t=tasks.find(x=>x.id===editingId);
+  if(t)Object.assign(t,data);
+ }else{
+  tasks.push({id:uid(),...data});
+ }
+ closeModal();saveData();renderAll();
+}
+function toggleDone(id){
+ const t=tasks.find(x=>x.id===id);if(!t)return;
+ history.unshift({...t,completedAt:today()});
+ tasks=tasks.filter(x=>x.id!==id);
+ saveData();renderAll();
+}
+function askDelete(id){deletingId=id;$('deleteModal').classList.add('show');}
+function closeDelete(){deletingId=null;$('deleteModal').classList.remove('show');}
+function confirmDelete(){
+ tasks=tasks.filter(t=>t.id!==deletingId);
+ closeDelete();saveData();renderAll();
+}
+function renderHistory(){
+ $('historyList').innerHTML=history.length?history.slice(0,10).map(t=>`<div class="history-item">✓ ${escapeHTML(t.name)} <span style="float:right">${t.completedAt||''}</span></div>`).join(''):'<div class="empty">完了したタスクはここに表示されます。</div>';
+}
+function openBackup(){$('backupModal').classList.add('show');}
+function closeBackup(){$('backupModal').classList.remove('show');}
+function downloadFile(name,content,type){
+ const blob=new Blob([content],{type});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement('a');a.href=url;a.download=name;a.click();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function exportJSON(){
+ downloadFile('my-little-planner-backup.json',JSON.stringify({tasks,history},null,2),'application/json');
+}
+function csvCell(v){return '"'+String(v??'').replace(/"/g,'""')+'"';}
+function exportCSV(){
+ const rows=[['タスク名','期限','日付一覧','優先度','繰り返し','状態']];
+ tasks.forEach(t=>rows.push([t.name,t.date,taskDates(t).join(';'),priorityText(t.priority),repeatLabel(t),'未完了']));
+ history.forEach(t=>rows.push([t.name,t.date,taskDates(t).join(';'),priorityText(t.priority),repeatLabel(t),'完了']));
+ const csv='\uFEFF'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n');
+ downloadFile('my-little-planner.csv',csv,'text/csv;charset=utf-8');
+}
+function importJSON(e){
+ const file=e.target.files[0];if(!file)return;
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const data=JSON.parse(reader.result);
+   if(!data||!Array.isArray(data.tasks)||!Array.isArray(data.history))throw Error();
+   if(!data.tasks.every(t=>t&&typeof t.name==='string'&&typeof t.id==='string'))throw Error();
+   if(!data.history.every(t=>t&&typeof t.name==='string'))throw Error();
+   tasks=data.tasks.map(t=>({...t,dates:Array.isArray(t.dates)?t.dates:(t.date?[t.date]:[])}));
+   history=data.history;
+   saveData();renderAll();closeBackup();alert('バックアップを読み込みました。');
+  }catch(err){alert('ファイルの形式が正しくありません。');}
+ };
+ reader.readAsText(file);
+ e.target.value='';
+}
+function applyLanguage(){
+ const lang=$('language').value;
+ const messages={
+  ja:['今日も、自分のペースで。','やることを入力','＋ 追加'],
+  en:['One little step at a time.','Enter a task','＋ Add'],
+  ko:['오늘도 나만의 속도로.','할 일을 입력하세요','＋ 추가'],
+  zh:['今天也按自己的节奏。','输入待办事项','＋ 添加']
+ };
+ const m=messages[lang];
+ $('greeting').textContent=m[0];
+ $('taskInput').placeholder=m[1];
+ document.querySelector('.add-row .primary-btn').textContent=m[2];
+}
+$('language').addEventListener('change',applyLanguage);
+
+loadData();
+renderAll();
+applyLanguage();
+showWelcome();
+</script>
+</body>
+</html>
+
